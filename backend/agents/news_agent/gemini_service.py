@@ -255,7 +255,7 @@ logger = logging.getLogger(__name__)
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 _client = None
 
@@ -278,7 +278,6 @@ def prepare_evidence(symbol: str, articles: list):
     evidence = []
 
     for index, article in enumerate(articles, start=1):
-
         entities = article.get("entities") or []
 
         entity_information = []

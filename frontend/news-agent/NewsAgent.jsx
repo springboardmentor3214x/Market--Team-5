@@ -1,159 +1,143 @@
-import { useState } from "react";
-import { getStockNews } from "../services/newsService";
+import { useEffect, useState } from "react";
 import "./NewsAgent.css";
+import { getStockNews } from "./newsService";
 
-function NewsAgent({ symbol: initialSymbol, market: initialMarket }) {
-  const [symbol, setSymbol] = useState(initialSymbol || "AAPL");
-  const [market, setMarket] = useState(initialMarket || "us");
-
+function NewsAgent({ company, onBack }) {
   const [news, setNews] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const fetchNews = async () => {
-    if (!symbol.trim()) {
-      setError("Stock symbol is required.");
-      return;
-    }
+  // Determine market from selected company
+  const market = company?.exchange?.toLowerCase().includes("india")
+    ? "india"
+    : "us";
 
-    setLoading(true);
-    setError("");
-    setNews(null);
+  useEffect(() => {
+    if (!company?.symbol) return;
 
-    try {
-      const result = await getStockNews(symbol.trim(), market);
-      setNews(result);
-    } catch (err) {
-      setError(
-        err.response?.data?.detail ||
-          err.message ||
-          "Unable to fetch stock news.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+    const fetchNews = async () => {
+      setLoading(true);
+      setError("");
+      setNews(null);
+
+      try {
+        const data = await getStockNews(company.symbol, market);
+        setNews(data);
+      } catch (err) {
+        setError(err.message || "Unable to fetch stock news.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchNews();
+  }, [company?.symbol, market]);
+
+  const analysis = news?.ai_analysis;
 
   return (
-    <section className="news-container">
-      <h2>News & Sentiment Analysis</h2>
+    <div className="news-agent-container">
+      <div className="news-agent-header">
+        <button onClick={onBack}>← Back to Company Details</button>
 
-      <p className="news-description">
-        Latest news and AI-powered sentiment analysis for {symbol}.
-      </p>
-
-      <div className="news-controls">
-        <input
-          type="text"
-          value={symbol}
-          onChange={(e) => setSymbol(e.target.value.toUpperCase())}
-          placeholder="Enter stock symbol"
-        />
-
-        <select value={market} onChange={(e) => setMarket(e.target.value)}>
-          <option value="us">US Market</option>
-          <option value="india">Indian Market</option>
-        </select>
-
-        <button onClick={fetchNews} disabled={loading}>
-          {loading ? "Analyzing..." : "Get Stock News"}
-        </button>
+        <div>
+          <h2>News & Sentiment Analysis</h2>
+          <p>
+            {company?.name} ({company?.symbol})
+          </p>
+          <p>Market: {market.toUpperCase()}</p>
+        </div>
       </div>
 
-      {error && <p className="news-error">{error}</p>}
+      {loading && <p>Fetching latest news and analyzing sentiment...</p>}
 
-      {loading && (
-        <p className="news-loading">Fetching news and analyzing sentiment...</p>
-      )}
+      {error && <p className="news-agent-error">{error}</p>}
 
-      {news && (
-        <div className="news-results">
-          <div className="news-overview">
-            <h3>{news.symbol} News Overview</h3>
-            <p>Market: {news.market?.toUpperCase()}</p>
-            <p>Articles found: {news.article_count}</p>
+      {!loading && news && (
+        <>
+          <div className="news-agent-section">
+            <h3>News Overview</h3>
+
+            <p>Company: {company?.name}</p>
+
+            <p>Articles found: {news.article_count ?? 0}</p>
+
+            <p>Status: {news.status || "Available"}</p>
+
+            {news.message && <p>{news.message}</p>}
           </div>
 
-          <div className="sentiment-section">
-            <h3>AI Sentiment Analysis</h3>
+          {analysis && (
+            <div className="news-agent-section">
+              <h3>AI Sentiment Analysis</h3>
 
-            {news.ai_analysis ? (
-              <div className="analysis-card">
-                <h4>
-                  Overall Sentiment:{" "}
-                  {news.ai_analysis.overall_sentiment?.toUpperCase() || "N/A"}
-                </h4>
+              <p>
+                <strong>Overall Sentiment:</strong>{" "}
+                {analysis.overall_sentiment || "Unavailable"}
+              </p>
 
-                <p>{news.ai_analysis.summary}</p>
+              <h4>Summary</h4>
+              <p>{analysis.summary || "No summary available."}</p>
 
-                <h4>Key Events</h4>
-                {news.ai_analysis.key_events?.length > 0 ? (
-                  <ul>
-                    {news.ai_analysis.key_events.map((event, index) => (
-                      <li key={index}>{event}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>No key events available.</p>
-                )}
+              <h4>Key Events</h4>
+              {analysis.key_events?.length > 0 ? (
+                <ul>
+                  {analysis.key_events.map((event, index) => (
+                    <li key={index}>{event}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No key events identified.</p>
+              )}
 
-                <h4>Possible Impact</h4>
-                <p>{news.ai_analysis.possible_impact || "Not available."}</p>
+              <h4>Possible Impact</h4>
+              <p>
+                {analysis.possible_impact || "No impact assessment available."}
+              </p>
 
-                <h4>Uncertainties</h4>
-                {news.ai_analysis.uncertainties?.length > 0 ? (
-                  <ul>
-                    {news.ai_analysis.uncertainties.map((item, index) => (
-                      <li key={index}>{item}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p>No uncertainties reported.</p>
-                )}
+              <h4>Uncertainties</h4>
+              {analysis.uncertainties?.length > 0 ? (
+                <ul>
+                  {analysis.uncertainties.map((item, index) => (
+                    <li key={index}>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No additional uncertainties reported.</p>
+              )}
 
-                <h4>Article Assessments</h4>
-                {news.ai_analysis.article_assessments?.length > 0 ? (
-                  news.ai_analysis.article_assessments.map((item, index) => (
-                    <div className="assessment-card" key={index}>
-                      <strong>{item.title}</strong>
-                      <p>Sentiment: {item.sentiment || "N/A"}</p>
-                      <p>{item.reason}</p>
+              <h4>Article Assessments</h4>
+              {analysis.article_assessments?.length > 0 ? (
+                <ul>
+                  {analysis.article_assessments.map((item, index) => (
+                    <li key={index}>
+                      <strong>{item.title || `Article ${index + 1}`}</strong>
+                      <p>{item.assessment || item.summary || ""}</p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No individual article assessments available.</p>
+              )}
+            </div>
+          )}
 
-                      {item.source_url && (
-                        <a
-                          href={item.source_url}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          Read Article
-                        </a>
-                      )}
-                    </div>
-                  ))
-                ) : (
-                  <p>No individual article assessments available.</p>
-                )}
-              </div>
-            ) : (
-              <div className="analysis-unavailable">
-                <p>AI analysis is currently unavailable.</p>
-                <p>
-                  {news.message ||
-                    news.ai_analysis_status ||
-                    "Please try again later."}
-                </p>
-                <p>The news articles may still be available below.</p>
-              </div>
-            )}
-          </div>
+          {!analysis && news.article_count > 0 && (
+            <div className="news-agent-section">
+              <p>
+                News articles were retrieved, but AI analysis is currently
+                unavailable.
+              </p>
+            </div>
+          )}
 
-          <div className="articles-section">
+          <div className="news-agent-section">
             <h3>Latest News Articles</h3>
 
             {news.articles?.length > 0 ? (
               news.articles.map((article, index) => (
-                <article className="article-card" key={article.url || index}>
-                  <h4>{article.title}</h4>
+                <div className="news-article-card" key={article.url || index}>
+                  <h4>{article.title || "Untitled article"}</h4>
 
                   <p>
                     {article.description ||
@@ -161,28 +145,34 @@ function NewsAgent({ symbol: initialSymbol, market: initialMarket }) {
                       "No description available."}
                   </p>
 
-                  <small>
-                    {article.source || "Unknown source"}
-                    {" | "}
-                    {article.published_at || "Date unavailable"}
-                  </small>
+                  <p>
+                    <strong>Source:</strong> {article.source || "Unknown"}
+                  </p>
 
-                  {article.url && (
+                  {article.published_at && (
                     <p>
-                      <a href={article.url} target="_blank" rel="noreferrer">
-                        Read Full Article
-                      </a>
+                      <strong>Published:</strong> {article.published_at}
                     </p>
                   )}
-                </article>
+
+                  {article.url && (
+                    <a
+                      href={article.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Read Full Article →
+                    </a>
+                  )}
+                </div>
               ))
             ) : (
-              <p>No news articles found for this stock.</p>
+              <p>No news articles are currently available.</p>
             )}
           </div>
-        </div>
+        </>
       )}
-    </section>
+    </div>
   );
 }
 

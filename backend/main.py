@@ -8,19 +8,29 @@ import json
 from pathlib import Path
 from dotenv import load_dotenv
 import os
+from fastapi.security import OAuth2PasswordRequestForm
 
 env_path = Path(__file__).resolve().parent / ".env"
 load_dotenv(dotenv_path=env_path, override=True)
+from auth import create_access_token
 
 print("Alpha Vantage key loaded:", bool(os.getenv("ALPHA_VANTAGE_API_KEY")))
 from stock_data import get_historical_stock_data
 from company_financials import get_company_financial_information
-
+from routers.watchlist import router as watchlist_router
 from pwdlib import PasswordHash
 from sqlalchemy.orm import Session
+from routers import research_history
+from database import get_db, Base, engine
 
-from database import get_db
-from models import User
+from models import (
+    User,
+    ResearchTask,
+    AgentResult,
+    SourceDocument,
+    ResearchReport,
+    SavedStock,
+)
 
 # Import Company Search Router
 from routers.company import router as company_router
@@ -28,6 +38,7 @@ from routers.company import router as company_router
 from dotenv import load_dotenv
 from routers.news import router as news_router
 from routers.research import router as research_router
+from routers.report_generator import router as report_router
 
 load_dotenv()
 # PASSWORD HASHING
@@ -51,6 +62,10 @@ app = FastAPI(
     description="Backend API for AI-powered multi-agent stock market analysis and research",
     version="1.0.0",
 )
+# CREATE DATABASE TABLES
+Base.metadata.create_all(bind=engine)
+
+print("Database tables created successfully!")
 
 # CORS CONFIGURATION
 
@@ -71,6 +86,9 @@ app.include_router(technical_router)
 app.include_router(news_router)
 app.include_router(fundamental_router)
 app.include_router(research_router)
+app.include_router(report_router)
+app.include_router(watchlist_router)
+app.include_router(research_history.router, prefix="/api")
 # HOME API
 
 
@@ -242,8 +260,46 @@ def login_user(user: LoginRequest, db: Session = Depends(get_db)):
     if not is_password_correct:
         raise HTTPException(status_code=401, detail="Invalid email or password.")
 
+    access_token = create_access_token(data={"sub": str(existing_user.id)})
+
     return {
         "message": "Login successful!",
+        "access_token": access_token,
+        "token_type": "bearer",
+        "user_id": existing_user.id,
         "username": existing_user.username,
         "email": existing_user.email,
     }
+
+
+# OAUTH2 TOKEN API FOR SWAGGER AUTHENTICATION
+
+
+@app.post("/token")
+def login_for_access_token(
+    form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)
+):
+    # Swagger sends the email through the username field
+    existing_user = db.query(User).filter(User.email == form_data.username).first()
+
+    if not existing_user:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    is_password_correct = verify_password(
+        form_data.password, existing_user.hashed_password
+    )
+
+    if not is_password_correct:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    access_token = create_access_token(data={"sub": str(existing_user.id)})
+
+    return {"access_token": access_token, "token_type": "bearer"}

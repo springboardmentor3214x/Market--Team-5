@@ -45,7 +45,6 @@ def search_company(keyword):
     results = []
 
     for company in matches:
-
         results.append(
             {
                 "symbol": company.get("1. symbol"),

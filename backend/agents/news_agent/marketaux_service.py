@@ -34,7 +34,6 @@ async def fetch_stock_news(symbol: str, country: str, limit: int = 10):
     timeout = httpx.Timeout(30.0)
 
     async with httpx.AsyncClient(timeout=timeout) as client:
-
         response = await client.get(MARKETAUX_URL, params=params)
 
         if response.status_code == 429:
@@ -51,7 +50,6 @@ async def fetch_stock_news(symbol: str, country: str, limit: int = 10):
 
         # Retry without country restriction if no articles are found
         if not articles:
-
             fallback_params = params.copy()
             fallback_params.pop("countries", None)
 
@@ -59,7 +57,7 @@ async def fetch_stock_news(symbol: str, country: str, limit: int = 10):
 
             if response.status_code != 200:
                 raise RuntimeError(
-                    f"Marketaux fallback request failed: " f"{response.status_code}"
+                    f"Marketaux fallback request failed: {response.status_code}"
                 )
 
             result = response.json()
@@ -68,7 +66,6 @@ async def fetch_stock_news(symbol: str, country: str, limit: int = 10):
         formatted_articles = []
 
         for article in articles:
-
             entities = article.get("entities") or []
 
             formatted_articles.append(

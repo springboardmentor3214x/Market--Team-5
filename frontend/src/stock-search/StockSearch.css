@@ -1,0 +1,411 @@
+
+/* =========================================
+   MAIN STOCK SEARCH CONTAINER
+========================================= */
+
+.stock-search-container {
+  width: 92%;
+  max-width: 1250px;
+  margin: 40px auto;
+  padding: 38px;
+  background: linear-gradient(145deg, #f8fbff, #edf5ff);
+  border: 1px solid #dce8f8;
+  border-radius: 22px;
+  color: #172554;
+  box-shadow: 0 12px 35px rgba(37, 99, 235, 0.08);
+  box-sizing: border-box;
+}
+
+/* =========================================
+   SEARCH HEADING
+========================================= */
+
+.stock-search-container > h2 {
+  font-size: 30px;
+  font-weight: 750;
+  margin: 0 0 10px;
+  color: #172554;
+  letter-spacing: -0.5px;
+}
+
+.stock-search-description {
+  color: #64748b;
+  font-size: 15px;
+  margin-bottom: 28px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   SEARCH FORM
+========================================= */
+
+.stock-search-form {
+  display: flex;
+  gap: 14px;
+  width: 100%;
+  align-items: center;
+}
+
+.stock-search-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 17px 20px;
+  border: 1px solid #d6e2f1;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 15px;
+  outline: none;
+  transition: all 0.25s ease;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+}
+
+.stock-search-form input::placeholder {
+  color: #94a3b8;
+}
+
+.stock-search-form input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+}
+
+/* =========================================
+   SEARCH BUTTON
+========================================= */
+
+.stock-search-form button {
+  padding: 16px 32px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 5px 14px rgba(37, 99, 235, 0.2);
+}
+
+.stock-search-form button:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+}
+
+.stock-search-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.stock-search-error {
+  margin-top: 20px;
+  padding: 14px 17px;
+  border-radius: 11px;
+  background: #fff1f2;
+  border: 1px solid #fecdd3;
+  color: #be123c;
+  font-size: 14px;
+}
+
+/* =========================================
+   SEARCH RESULTS
+========================================= */
+
+.stock-results {
+  margin-top: 38px;
+}
+
+.stock-results > h3 {
+  font-size: 21px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: #1e3a8a;
+}
+
+/* =========================================
+   COMPANY RESULT CARD
+========================================= */
+
+.stock-result-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 22px;
+  padding: 24px;
+  margin-bottom: 16px;
+  border: 1px solid #dce8f8;
+  border-radius: 16px;
+  background: #ffffff;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.035);
+}
+
+.stock-result-card:hover {
+  border-color: #93c5fd;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 25px rgba(37, 99, 235, 0.1);
+}
+
+.stock-result-card h3 {
+  font-size: 19px;
+  font-weight: 700;
+  color: #172554;
+  margin-bottom: 9px;
+}
+
+.stock-result-card p {
+  font-size: 14px;
+  color: #64748b;
+  margin: 7px 0;
+}
+
+.stock-result-card > p {
+  color: #2563eb;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.stock-result-details {
+  text-align: right;
+}
+
+/* =========================================
+   COMPANY HEADING AND WATCHLIST STAR
+========================================= */
+
+.stock-result-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+}
+
+.watchlist-star {
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  font-size: 25px;
+  cursor: pointer;
+  color: #94a3b8;
+  padding: 7px 12px;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.watchlist-star:hover {
+  transform: scale(1.1);
+  color: #e5a000;
+  background: #fffbeb;
+}
+
+.watchlist-star.saved {
+  color: #e5a000;
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+.watchlist-star:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* =========================================
+   MY WATCHLIST
+========================================= */
+
+.my-watchlist-section {
+  width: 100%;
+  margin-bottom: 32px;
+}
+
+.watchlist-toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 19px 23px;
+  background: #ffffff;
+  color: #1e3a8a;
+  border: 1px solid #dce8f8;
+  border-radius: 14px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.035);
+}
+
+.watchlist-toggle:hover {
+  background: #eff6ff;
+  border-color: #93c5fd;
+}
+
+.watchlist-content {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 15px;
+}
+
+.watchlist-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 18px;
+  background: #ffffff;
+  border: 1px solid #dce8f8;
+  border-radius: 13px;
+  color: #1e293b;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
+}
+
+.watchlist-card:hover {
+  border-color: #93c5fd;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.08);
+}
+
+.watchlist-card h3 {
+  margin: 0 0 7px;
+  color: #172554;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.watchlist-card p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.watchlist-card small {
+  display: block;
+  margin-top: 7px;
+  color: #3b82f6;
+  font-size: 12px;
+}
+
+.watchlist-remove {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 9px;
+  color: #e5a000;
+  font-size: 23px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.watchlist-remove:hover {
+  background: #fef3c7;
+  transform: scale(1.08);
+}
+
+.watchlist-remove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.empty-watchlist {
+  color: #64748b;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px dashed #cbd5e1;
+  border-radius: 12px;
+}
+
+.watchlist-message {
+  margin: 13px 0;
+  font-weight: 600;
+  color: #15803d;
+  font-size: 14px;
+}
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+.stock-result-card:focus-visible,
+.watchlist-card:focus-visible,
+.watchlist-toggle:focus-visible,
+.watchlist-star:focus-visible,
+.watchlist-remove:focus-visible {
+  outline: 3px solid #60a5fa;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 768px) {
+  .stock-search-container {
+    width: 95%;
+    padding: 25px;
+    margin: 25px auto;
+  }
+
+  .stock-search-container > h2 {
+    font-size: 26px;
+  }
+
+  .stock-result-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .stock-result-details {
+    text-align: left;
+    width: 100%;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+  }
+}
+
+@media (max-width: 600px) {
+  .stock-search-container {
+    width: 96%;
+    padding: 19px;
+    margin: 20px auto;
+    border-radius: 16px;
+  }
+
+  .stock-search-container > h2 {
+    font-size: 24px;
+  }
+
+  .stock-search-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stock-search-form button {
+    width: 100%;
+  }
+
+  .stock-result-card {
+    padding: 18px;
+  }
+
+  .stock-result-heading {
+    align-items: flex-start;
+  }
+
+  .watchlist-content {
+    grid-template-columns: 1fr;
+  }
+
+  .watchlist-toggle {
+    padding: 16px;
+    font-size: 15px;
+  }
+}
