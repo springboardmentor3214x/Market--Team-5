@@ -1,7 +1,4 @@
-
-# ==========================================
-# IMPORTS
-# ==========================================
+# Imports
 from pydantic import ValidationError
 from supervisor.error_handling import (
     AgentExecutionTracker,
@@ -43,20 +40,12 @@ from company_financials import get_company_financial_information
 
 from schemas.risk_schema import RiskAnalysisResponse
 
-# ==========================================
 # INITIALIZE FUNDAMENTAL AGENT
-# ==========================================
 
 fundamental_agent = FundamentalAnalysisAgent()
 
-
-# ==========================================
 # 1. FUNDAMENTAL AGENT NODE
-# ==========================================
-
-# ==========================================
 # YAHOO FINANCE TICKER CONVERSION
-# ==========================================
 
 def get_agent_ticker(symbol, market):
 
@@ -66,11 +55,11 @@ def get_agent_ticker(symbol, market):
     symbol = symbol.strip().upper()
     market = (market or "").strip().lower()
 
-    # USA ticker handling remains unchanged.
+# USA ticker handling remains unchanged.
     if market == "us":
         return symbol
 
-    # Indian ticker handling.
+# Indian ticker handling.
     if market == "india":
 
         if symbol.endswith(".NS"):
@@ -112,9 +101,8 @@ def fundamental_node(state: ResearchState):
         }
 
 
-# ==========================================
+
 # 2. TECHNICAL AGENT NODE
-# ==========================================
 
 def technical_node(state: ResearchState):
 
@@ -125,7 +113,7 @@ def technical_node(state: ResearchState):
         symbol = state["symbol"]
         period = state.get("period", "1y")
 
-        # Fetch historical stock data
+# Fetch historical stock data
         historical_data = get_technical_historical_data(
             symbol,
             period
@@ -136,12 +124,12 @@ def technical_node(state: ResearchState):
                 "No historical stock data available."
             )
 
-        # Calculate technical indicators
+# Calculate technical indicators
         calculated_data = calculate_technical_indicators(
             historical_data
         )
 
-        # Interpret technical indicators
+# Interpret technical indicators
         analysis = interpret_technical_indicators(
             calculated_data,
             symbol
@@ -175,10 +163,7 @@ def technical_node(state: ResearchState):
             "technical_attempts": attempts
         }
 
-
-# ==========================================
 # 3. NEWS AND SENTIMENT AGENT NODE
-# ==========================================
 
 async def news_node(state: ResearchState):
 
@@ -195,14 +180,14 @@ async def news_node(state: ResearchState):
             "us": "us"
         }.get(market, market)
 
-        # Fetch news articles
+# Fetch news articles
         articles = await fetch_stock_news(
             symbol=symbol,
             country=country,
             limit=10
         )
 
-        # Analyze news articles
+# Analyze news articles
         result = await analyze_news(
             symbol=symbol,
             articles=articles
@@ -224,9 +209,8 @@ async def news_node(state: ResearchState):
         }
 
 
-# ==========================================
+
 # 4. RISK ANALYSIS AGENT NODE
-# ==========================================
 
 def risk_node(state: ResearchState):
 
@@ -237,7 +221,7 @@ def risk_node(state: ResearchState):
         symbol = state["symbol"]
         period = state.get("period", "1y")
 
-        # Fetch historical stock data
+# Fetch historical stock data
         historical_result = get_risk_historical_data(
             symbol,
             period
@@ -258,7 +242,7 @@ def risk_node(state: ResearchState):
                 "No historical stock records were found."
             )
 
-        # Fetch company financial information
+# Fetch company financial information
         company_profile = None
         financial_information = None
 
@@ -286,7 +270,7 @@ def risk_node(state: ResearchState):
                 f"{financial_error}"
             )
 
-        # Perform risk analysis
+ # Perform risk analysis
         risk_report = analyze_stock_risk(
             symbol=symbol,
             period=period,
@@ -295,15 +279,15 @@ def risk_node(state: ResearchState):
             financial_information=financial_information
         )
 
-        # Explain risk report
+# Explain risk report
         interpretation = explain_risk_report(
             risk_report
         )
 
-        # Merge Python analysis and interpretation
+# Merge Python analysis and interpretation
         risk_report.update(interpretation)
 
-        # Validate final risk report
+# Validate final risk report
         validated_report = RiskAnalysisResponse.model_validate(
             risk_report
         )
@@ -326,10 +310,7 @@ def risk_node(state: ResearchState):
             "risk_attempts": attempts
         }
 
-
-# ==========================================
 # 5. CLASSIFY MARKET SIGNALS
-# ==========================================
 
 def classify_signal(value):
     """Classify a text-based market signal."""
@@ -372,9 +353,8 @@ def classify_signal(value):
     return "unknown"
 
 
-# ==========================================
+
 # 6. VALIDATE AGENT OUTPUTS
-# ==========================================
 
 def validate_agent_outputs(results, statuses):
 
@@ -391,7 +371,7 @@ def validate_agent_outputs(results, statuses):
 
         result = results.get(agent)
 
-        # Check agent execution status
+# Check agent execution status
         if statuses.get(agent) != "completed":
 
             validation[agent] = {
@@ -401,7 +381,7 @@ def validate_agent_outputs(results, statuses):
 
             continue
 
-        # Check result type
+# Check result type
         if not isinstance(result, dict):
 
             validation[agent] = {
@@ -414,7 +394,7 @@ def validate_agent_outputs(results, statuses):
 
             continue
 
-        # Check required fields
+# Check required fields
         missing_fields = [
             field
             for field in fields
@@ -441,15 +421,14 @@ def validate_agent_outputs(results, statuses):
     return validation
 
 
-# ==========================================
 # 7. SUPERVISOR NODE
-# ==========================================
+
 
 def supervisor_node(state: ResearchState):
 
-    # ----------------------------------
-    # Collect all agent results
-    # ----------------------------------
+
+# Collect all agent results
+    
 
     attempts = {
         "fundamental": state.get("fundamental_attempts", 0),
@@ -464,10 +443,9 @@ def supervisor_node(state: ResearchState):
         "news": state.get("news_result"),
         "risk": state.get("risk_result")
     }
-
-    # ----------------------------------
+    
     # Collect agent statuses
-    # ----------------------------------
+    
 
     statuses = {
         "fundamental": state.get("fundamental_status", "not_started"),
@@ -476,9 +454,9 @@ def supervisor_node(state: ResearchState):
         "risk": state.get("risk_status", "not_started")
     }
 
-    # ----------------------------------
-    # Collect agent errors
-    # ----------------------------------
+
+# Collect agent errors
+
 
     errors = {
         "fundamental": state.get("fundamental_error"),
@@ -487,9 +465,7 @@ def supervisor_node(state: ResearchState):
         "risk": state.get("risk_error")
     }
 
-    # ----------------------------------
-    # Identify completed and failed agents
-    # ----------------------------------
+# Identify completed and failed agents
 
     completed_agents = [
         agent
@@ -503,18 +479,14 @@ def supervisor_node(state: ResearchState):
         if status == "failed"
     ]
 
-    # ----------------------------------
-    # Validate agent outputs
-    # ----------------------------------
+# Validate agent outputs
 
     output_validation = validate_agent_outputs(
         results,
         statuses
     )
 
-    # ----------------------------------
-    # Extract technical signals
-    # ----------------------------------
+# Extract technical signals
 
     technical_result = results.get("technical") or {}
 
@@ -540,9 +512,7 @@ def supervisor_node(state: ResearchState):
                 "direction": classify_signal(str(value))
             }
 
-    # ----------------------------------
-    # Extract news sentiment
-    # ----------------------------------
+# Extract news sentiment
 
     news_result = results.get("news") or {}
 
@@ -554,9 +524,8 @@ def supervisor_node(state: ResearchState):
         else "unknown"
     )
 
-    # ----------------------------------
-    # Detect technical and news conflicts
-    # ----------------------------------
+    
+# Detect technical and news conflicts
 
     conflicts = []
 
@@ -581,9 +550,7 @@ def supervisor_node(state: ResearchState):
                 )
             })
 
-    # ----------------------------------
-    # Include risk agent findings
-    # ----------------------------------
+ # Include risk agent findings
 
     risk_result = results.get("risk") or {}
 
@@ -593,9 +560,8 @@ def supervisor_node(state: ResearchState):
         "conflicting_findings", []
     )
 
-    # ----------------------------------
+    
     # Determine overall status
-    # ----------------------------------
 
     if (
         not failed_agents
@@ -609,9 +575,8 @@ def supervisor_node(state: ResearchState):
     else:
         overall_status = "partial"
 
-    # ----------------------------------
-    # MEMBER 3: EXECUTION MONITORING
-    # ----------------------------------
+   
+# MEMBER 3: EXECUTION MONITORING
 
     tracker = AgentExecutionTracker()
 
@@ -645,9 +610,7 @@ def supervisor_node(state: ResearchState):
         results
     )
 
-    # ----------------------------------
-    # Build final consolidated result
-    # ----------------------------------
+# Build final consolidated result
 
     final_result = {
 
@@ -684,18 +647,14 @@ def supervisor_node(state: ResearchState):
     return {
         "final_result": final_result
     }
-
-# ==========================================
+    
 # 6. VALIDATE AGENT OUTPUTS
-# ==========================================
 
 def validate_agent_outputs(results, statuses):
 
     validation = {}
 
-    # ----------------------------------
-    # FUNDAMENTAL AGENT VALIDATION
-    # ----------------------------------
+# FUNDAMENTAL AGENT VALIDATION
 
     fundamental_result = results.get("fundamental")
 
@@ -731,9 +690,7 @@ def validate_agent_outputs(results, statuses):
                 "reason": str(e)
             }
 
-    # ----------------------------------
-    # TECHNICAL AGENT VALIDATION
-    # ----------------------------------
+# TECHNICAL AGENT VALIDATION
 
     technical_result = results.get("technical")
 
@@ -763,9 +720,7 @@ def validate_agent_outputs(results, statuses):
                 "reason": str(e)
             }
 
-    # ----------------------------------
-    # NEWS AGENT VALIDATION
-    # ----------------------------------
+ # NEWS AGENT VALIDATION
 
     news_result = results.get("news")
 
@@ -872,9 +827,8 @@ def validate_agent_outputs(results, statuses):
                     "reason": "News output passed validation."
                 }
 
-    # ----------------------------------
-    # RISK AGENT VALIDATION
-    # ----------------------------------
+    
+# RISK AGENT VALIDATION
 
     risk_result = results.get("risk")
 
