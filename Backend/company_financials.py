@@ -12,9 +12,7 @@ ALPHA_VANTAGE_API_KEY = os.getenv("ALPHA_VANTAGE_API_KEY")
 ALPHA_VANTAGE_URL = "https://www.alphavantage.co/query"
 
 
-# --------------------------------------------------
 # TICKER DETECTION
-# --------------------------------------------------
 
 def is_indian_ticker(ticker: str) -> bool:
     ticker = ticker.upper().strip()
@@ -43,9 +41,9 @@ def get_yahoo_ticker(ticker: str) -> str:
     return ticker
 
 
-# --------------------------------------------------
+
+
 # COMMON VALUE CLEANING
-# --------------------------------------------------
 
 def clean_value(value):
 
@@ -67,9 +65,7 @@ def clean_value(value):
         return value
 
 
-# --------------------------------------------------
 # ALPHA VANTAGE
-# --------------------------------------------------
 
 def fetch_alpha_vantage_data(function, ticker):
 
@@ -104,9 +100,8 @@ def fetch_alpha_vantage_data(function, ticker):
     return result
 
 
-# --------------------------------------------------
+
 # YAHOO FINANCE PROFILE
-# --------------------------------------------------
 
 def get_yahoo_company_profile(ticker: str):
 
@@ -170,10 +165,7 @@ def get_yahoo_company_profile(ticker: str):
             "data": None
         }
 
-
-# --------------------------------------------------
 # COMPANY PROFILE ROUTER
-# --------------------------------------------------
 
 def get_company_profile(ticker: str):
 
@@ -233,9 +225,8 @@ def get_company_profile(ticker: str):
         }
 
 
-# --------------------------------------------------
+
 # YAHOO FINANCE STATEMENT CONVERSION
-# --------------------------------------------------
 
 def dataframe_to_reports(dataframe):
 
@@ -388,9 +379,8 @@ def process_financial_reports(
     }
 
 
-# --------------------------------------------------
+
 # FINANCIAL STATEMENT ROUTER
-# --------------------------------------------------
 
 def get_financial_statement(ticker: str, statement_type: str):
 
@@ -440,9 +430,8 @@ def get_financial_statement(ticker: str, statement_type: str):
         }
 
 
-# --------------------------------------------------
+
 # MAIN FINANCIAL INFORMATION FUNCTION
-# --------------------------------------------------
 
 def get_company_financial_information(ticker: str):
 
